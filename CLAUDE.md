@@ -14,5 +14,6 @@ AI Coding Lab has no source code, build system, linter, or tests yet. When the f
 
 - Python 3.15. Format with `ruff format .` and lint with `ruff check .`.
 - Tests use pytest (`pytest`). Run them after each change.
+- Tools are in `.venv`: run `.venv/bin/ruff` and `.venv/bin/pytest`.
 - I am learning: before each edit, explain in 2–3 simple sentences what you will change and why. Use short, simple English.
 - Make small changes, one step at a time.
