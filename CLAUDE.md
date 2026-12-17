@@ -9,3 +9,10 @@ AI Coding Lab has no source code, build system, linter, or tests yet. When the f
 ## Files
 
 - `LEARNING.md` is a learning log about using Claude Code, with entries in the form `Day N: <what was learned>`.
+
+## Rules
+
+- Python 3.15. Format with `ruff format .` and lint with `ruff check .`.
+- Tests use pytest (`pytest`). Run them after each change.
+- I am learning: before each edit, explain in 2–3 simple sentences what you will change and why. Use short, simple English.
+- Make small changes, one step at a time.
