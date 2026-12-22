@@ -5,3 +5,5 @@ Day 3: permission modes (Shift+Tab: auto → manual → accept edits → plan).
 - Manual: read the diff before yes. Accept edits: no question, so I run git diff after.
 - Claude did commit + push + PR in one chained command (PR #2). Read every part, push too.
 - New words: PATH, deactivate, 2>&1 (errors too, mainly for pipes |).
+Day 4: A precise prompt = goal, file, input → output, limits, check. Writing my own expected output (5 files, 509.24 KB, 3.85 KB) found hidden guesses: input style, d vs - in ls -l, 1000 vs 1024, unit rule. /plan opens plan mode. I said yes to Bash commands that wrote code without a diff, and told my teacher but not Claude Code: a decision only counts if I tell the tool. Added .DS_Store and test_folder/ to .gitignore (public repo).
+Day 5: /clear starts a new chat (Claude rebuilt context from my files); /compact keeps a summary. Read all of claude_detailed.py: os.walk is a house tour, (size, name) so max/min compare size first, dict tally with .get, list comprehension = sieve, [:] changes the same list. I said "I don't get it" and learned it with tiny examples. Copy numbers, don't type them from memory.

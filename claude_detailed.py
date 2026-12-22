@@ -1,0 +1,76 @@
+import os
+
+KB = 1024
+MB = 1024 * 1024
+GB = 1024 * 1024 * 1024
+
+
+def format_size(size):
+    """Turn a size in bytes into text with KB, MB or GB."""
+    if size < MB:
+        return f"{size / KB:.2f} KB"
+    if size < GB:
+        return f"{size / MB:.2f} MB"
+    return f"{size / GB:.2f} GB"
+
+
+def is_skipped(folder, name):
+    """Skip hidden items (like .DS_Store) and links."""
+    return name.startswith(".") or os.path.islink(os.path.join(folder, name))
+
+
+def scan_folder(path):
+    """Collect the counts, file types and file sizes of a folder."""
+    subdirectories = 0
+    files_inside = 0
+    types = {}
+    files = []  # one (size, name) pair for each file
+
+    for folder, folder_names, file_names in os.walk(path):
+        # Changing this list in place tells os.walk which folders to visit.
+        folder_names[:] = [n for n in folder_names if not is_skipped(folder, n)]
+        subdirectories += len(folder_names)
+
+        for name in file_names:
+            if is_skipped(folder, name):
+                continue
+            size = os.path.getsize(os.path.join(folder, name))
+            files.append((size, name))
+            file_type = os.path.splitext(name)[1].lower() or "no extension"
+            types[file_type] = types.get(file_type, 0) + 1
+            if folder != path:
+                files_inside += 1
+
+    return {
+        "subdirectories": subdirectories,
+        "files_inside": files_inside,
+        "types": types,
+        "files": files,
+    }
+
+
+def main():
+    path = input("Directory path: ").strip()
+    if not os.path.isdir(path):
+        print("Wrong path")
+        return
+
+    result = scan_folder(path)
+    files = result["files"]
+    print(f"Subdirectories: {result['subdirectories']}")
+    if not files:
+        print("No files found")
+        return
+
+    types = sorted(result["types"].items())
+    biggest_size, biggest_name = max(files)
+    smallest_size, smallest_name = min(files)
+    print(f"Total files: {len(files)}")
+    print(f"Files inside subdirectories: {result['files_inside']}")
+    print("File types: " + ", ".join(f"{name} ({count})" for name, count in types))
+    print(f"Biggest file: {biggest_name} ({format_size(biggest_size)})")
+    print(f"Smallest file: {smallest_name} ({format_size(smallest_size)})")
+
+
+if __name__ == "__main__":
+    main()
