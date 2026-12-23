@@ -4,6 +4,8 @@
 
 Run it: `.venv/bin/python disk_detective.py`
 
+Show all files, not only the top 5: `.venv/bin/python disk_detective.py --full-list`
+
 Test it: `.venv/bin/pytest`
 
 Tools: Python 3.15, ruff, pytest

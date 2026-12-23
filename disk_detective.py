@@ -1,3 +1,4 @@
+import argparse
 import os
 
 KB = 1024
@@ -49,7 +50,14 @@ def scan_folder(path):
     }
 
 
-def main():
+def main(arguments=None):
+    # None means: use the options typed in the terminal.
+    parser = argparse.ArgumentParser(description="Print a report about a folder.")
+    parser.add_argument(
+        "--full-list", action="store_true", help="show all files, not only the top 5"
+    )
+    options = parser.parse_args(arguments)
+
     path = input("Directory path: ").strip()
     if not os.path.isdir(path):
         print("Wrong path")
@@ -70,6 +78,15 @@ def main():
     print("File types: " + ", ".join(f"{name} ({count})" for name, count in types))
     print(f"Biggest file: {biggest_name} ({format_size(biggest_size)})")
     print(f"Smallest file: {smallest_name} ({format_size(smallest_size)})")
+
+    biggest_first = sorted(files, reverse=True)
+    if options.full_list:
+        print("All files, biggest first:")
+    else:
+        print("Biggest files (top 5):")
+        biggest_first = biggest_first[:5]
+    for number, (size, name) in enumerate(biggest_first, start=1):
+        print(f"{number}. {name} ({format_size(size)})")
 
 
 if __name__ == "__main__":
