@@ -1,4 +1,4 @@
-from disk_detective import GB, MB, format_size, main, scan_folder
+from disk_detective import GB, KB, MB, format_size, main, scan_folder
 
 
 def test_format_size_uses_the_right_unit():
@@ -44,10 +44,10 @@ def test_scan_folder_skips_hidden_items_and_links(tmp_path):
     assert result["subdirectories"] == 0
 
 
-def run_main(monkeypatch, capsys, path):
+def run_main(monkeypatch, capsys, path, *options):
     """Run main() as if the user typed this path, and return the output."""
     monkeypatch.setattr("builtins.input", lambda prompt: str(path))
-    main()
+    main(list(options))
     return capsys.readouterr().out
 
 
@@ -60,6 +60,45 @@ def test_main_prints_the_report(tmp_path, monkeypatch, capsys):
         "File types: .md (1), .pdf (1), .py (2), no extension (1)\n"
         "Biggest file: big.PDF (4.00 KB)\n"
         "Smallest file: code.py (1.00 KB)\n"
+        "Biggest files (top 5):\n"
+        "1. big.PDF (4.00 KB)\n"
+        "2. other.py (2.00 KB)\n"
+        "3. notes.md (2.00 KB)\n"
+        "4. README (2.00 KB)\n"
+        "5. code.py (1.00 KB)\n"
+    )
+
+
+def make_six_files(tmp_path):
+    """Make 6 files. The name order is different from the size order."""
+    sizes = {"a": 3, "b": 6, "c": 1, "d": 5, "e": 2, "f": 4}
+    for name, size in sizes.items():
+        (tmp_path / f"{name}.txt").write_bytes(b"x" * size * KB)
+
+
+def test_main_top_5_leaves_out_the_smallest(tmp_path, monkeypatch, capsys):
+    make_six_files(tmp_path)
+    output = run_main(monkeypatch, capsys, tmp_path)
+    # Check only the new list: the old report also names the smallest file.
+    assert output.split("Biggest files (top 5):\n")[1] == (
+        "1. b.txt (6.00 KB)\n"
+        "2. d.txt (5.00 KB)\n"
+        "3. f.txt (4.00 KB)\n"
+        "4. a.txt (3.00 KB)\n"
+        "5. e.txt (2.00 KB)\n"
+    )
+
+
+def test_main_full_list_shows_all_files(tmp_path, monkeypatch, capsys):
+    make_six_files(tmp_path)
+    output = run_main(monkeypatch, capsys, tmp_path, "--full-list")
+    assert output.split("All files, biggest first:\n")[1] == (
+        "1. b.txt (6.00 KB)\n"
+        "2. d.txt (5.00 KB)\n"
+        "3. f.txt (4.00 KB)\n"
+        "4. a.txt (3.00 KB)\n"
+        "5. e.txt (2.00 KB)\n"
+        "6. c.txt (1.00 KB)\n"
     )
 
 
