@@ -1,7 +1,11 @@
 # AI Coding Lab
 
-`folder-report` will count the files in a folder by type and show their size.
+`disk_detective.py` tells you how many files are inside a specific directory, and their types. Then it tells you how many subfolders there are, how many files are inside them, and which file is the biggest and which is the smallest.
+
+Run it: `.venv/bin/python disk_detective.py`
+
+Test it: `.venv/bin/pytest`
 
 Tools: Python 3.15, ruff, pytest
 
-Status: Day 3, no code yet
+Status: Day 6, the program works and has tests

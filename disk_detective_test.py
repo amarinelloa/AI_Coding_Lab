@@ -1,4 +1,4 @@
-from claude_detailed import GB, MB, format_size, main, scan_folder
+from disk_detective import GB, MB, format_size, main, scan_folder
 
 
 def test_format_size_uses_the_right_unit():
