@@ -12,4 +12,4 @@ Test it: `.venv/bin/pytest`
 
 Tools: Python 3.15, ruff, pytest
 
-Status: Day 6, the program works and has tests
+Status: Day 7, the program works and has tests
