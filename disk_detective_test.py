@@ -1,4 +1,4 @@
-from disk_detective import GB, KB, MB, format_size, main, scan_folder
+from disk_detective import GB, KB, MB, format_size, main, make_bar, scan_folder
 
 
 def test_format_size_uses_the_right_unit():
@@ -9,6 +9,16 @@ def test_format_size_uses_the_right_unit():
     assert format_size(MB) == "1.00 MB"
     assert format_size(GB - 1) == "1024.00 MB"
     assert format_size(GB) == "1.00 GB"
+
+
+def test_make_bar_uses_one_block_for_5_percent():
+    assert make_bar(100) == "█" * 20
+    assert make_bar(64.3) == "█" * 13
+    assert make_bar(25.3) == "█" * 5
+    assert make_bar(12.5) == "█" * 3
+    assert make_bar(9.2) == "█" * 2
+    assert make_bar(0.5) == "█"
+    assert make_bar(0) == "█"
 
 
 def make_folder(tmp_path):
@@ -29,6 +39,12 @@ def test_scan_folder_counts_all_levels(tmp_path):
     assert len(result["files"]) == 5
     assert result["files_inside"] == 2
     assert result["types"] == {".pdf": 1, ".md": 1, "no extension": 1, ".py": 2}
+    assert result["type_sizes"] == {
+        ".pdf": 4096,
+        ".md": 2048,
+        "no extension": 2048,
+        ".py": 3072,
+    }
     assert max(result["files"]) == (4096, "big.PDF")
     assert min(result["files"]) == (1024, "code.py")
 
@@ -60,12 +76,46 @@ def test_main_prints_the_report(tmp_path, monkeypatch, capsys):
         "File types: .md (1), .pdf (1), .py (2), no extension (1)\n"
         "Biggest file: big.PDF (4.00 KB)\n"
         "Smallest file: code.py (1.00 KB)\n"
+        "Total usage (biggest first):\n"
+        ".pdf          ███████ 36.4%\n"
+        ".py           █████ 27.3%\n"
+        ".md           ████ 18.2%\n"
+        "no extension  ████ 18.2%\n"
         "Biggest files (top 5):\n"
         "1. big.PDF (4.00 KB)\n"
         "2. other.py (2.00 KB)\n"
         "3. notes.md (2.00 KB)\n"
         "4. README (2.00 KB)\n"
         "5. code.py (1.00 KB)\n"
+    )
+
+
+def get_usage(output):
+    """Return only the "Total usage" lines of the report."""
+    after_title = output.split("Total usage (biggest first):\n")[1]
+    return after_title.split("Biggest files (top 5):\n")[0]
+
+
+def test_main_total_usage_biggest_first(tmp_path, monkeypatch, capsys):
+    (tmp_path / "Music.blend").write_bytes(b"x" * 521464)
+    (tmp_path / "sphere.stl").write_bytes(b"x" * 205403)
+    (tmp_path / "Liste 1.pdf").write_bytes(b"x" * 74850)
+    (tmp_path / "shapes.py").write_bytes(b"x" * 5301)
+    (tmp_path / "LEARNING.md").write_bytes(b"x" * 3944)
+    assert get_usage(run_main(monkeypatch, capsys, tmp_path)) == (
+        ".blend  █████████████ 64.3%\n"
+        ".stl    █████ 25.3%\n"
+        ".pdf    ██ 9.2%\n"
+        ".py     █ 0.7%\n"
+        ".md     █ 0.5%\n"
+    )
+
+
+def test_main_total_usage_with_only_empty_files(tmp_path, monkeypatch, capsys):
+    (tmp_path / "a.txt").touch()
+    (tmp_path / "b.md").touch()
+    assert get_usage(run_main(monkeypatch, capsys, tmp_path)) == (
+        ".md   █ 0.0%\n.txt  █ 0.0%\n"
     )
 
 

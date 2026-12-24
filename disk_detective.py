@@ -15,6 +15,12 @@ def format_size(size):
     return f"{size / GB:.2f} GB"
 
 
+def make_bar(percentage):
+    """Make a bar where one block is 5%, with at least 1 block."""
+    # Adding 0.5 before int() rounds to the nearest block, and a half goes up.
+    return "█" * max(1, int(percentage / 5 + 0.5))
+
+
 def is_skipped(folder, name):
     """Skip hidden items (like .DS_Store) and links."""
     return name.startswith(".") or os.path.islink(os.path.join(folder, name))
@@ -25,6 +31,7 @@ def scan_folder(path):
     subdirectories = 0
     files_inside = 0
     types = {}
+    type_sizes = {}  # total bytes for each file type
     files = []  # one (size, name) pair for each file
 
     for folder, folder_names, file_names in os.walk(path):
@@ -39,6 +46,7 @@ def scan_folder(path):
             files.append((size, name))
             file_type = os.path.splitext(name)[1].lower() or "no extension"
             types[file_type] = types.get(file_type, 0) + 1
+            type_sizes[file_type] = type_sizes.get(file_type, 0) + size
             if folder != path:
                 files_inside += 1
 
@@ -46,6 +54,7 @@ def scan_folder(path):
         "subdirectories": subdirectories,
         "files_inside": files_inside,
         "types": types,
+        "type_sizes": type_sizes,
         "files": files,
     }
 
@@ -78,6 +87,16 @@ def main(arguments=None):
     print("File types: " + ", ".join(f"{name} ({count})" for name, count in types))
     print(f"Biggest file: {biggest_name} ({format_size(biggest_size)})")
     print(f"Smallest file: {smallest_name} ({format_size(smallest_size)})")
+
+    type_sizes = result["type_sizes"]
+    # If all files are empty, use 1 so we do not divide by 0.
+    total_size = sum(type_sizes.values()) or 1
+    longest_name = max(len(name) for name in type_sizes)
+    print("Total usage (biggest first):")
+    # The minus puts big sizes first. Types with the same size go by name.
+    for name, size in sorted(type_sizes.items(), key=lambda item: (-item[1], item[0])):
+        percentage = size / total_size * 100
+        print(f"{name:<{longest_name}}  {make_bar(percentage)} {percentage:.1f}%")
 
     biggest_first = sorted(files, reverse=True)
     if options.full_list:
