@@ -45,8 +45,8 @@ def test_scan_folder_counts_all_levels(tmp_path):
         "no extension": 2048,
         ".py": 3072,
     }
-    assert max(result["files"]) == (4096, "big.PDF")
-    assert min(result["files"]) == (1024, "code.py")
+    assert max(result["files"]) == (4096, "big.PDF", "big.PDF")
+    assert min(result["files"]) == (1024, "code.py", "sub/code.py")
 
 
 def test_scan_folder_skips_hidden_items_and_links(tmp_path):
@@ -56,7 +56,7 @@ def test_scan_folder_skips_hidden_items_and_links(tmp_path):
     (tmp_path / ".hidden" / "b.txt").write_bytes(b"x")
     (tmp_path / "broken_link").symlink_to(tmp_path / "missing")
     result = scan_folder(str(tmp_path))
-    assert result["files"] == [(1, "a.txt")]
+    assert result["files"] == [(1, "a.txt", "a.txt")]
     assert result["subdirectories"] == 0
 
 
@@ -83,10 +83,10 @@ def test_main_prints_the_report(tmp_path, monkeypatch, capsys):
         "no extension  ████ 18.2%\n"
         "Biggest files (top 5):\n"
         "1. big.PDF (4.00 KB)\n"
-        "2. other.py (2.00 KB)\n"
+        "2. sub/deep/other.py (2.00 KB)\n"
         "3. notes.md (2.00 KB)\n"
         "4. README (2.00 KB)\n"
-        "5. code.py (1.00 KB)\n"
+        "5. sub/code.py (1.00 KB)\n"
     )
 
 
@@ -150,6 +150,23 @@ def test_main_full_list_shows_all_files(tmp_path, monkeypatch, capsys):
         "5. e.txt (2.00 KB)\n"
         "6. c.txt (1.00 KB)\n"
     )
+
+
+def test_main_shows_where_files_with_the_same_name_are(tmp_path, monkeypatch, capsys):
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    (tmp_path / "a" / "report.txt").write_bytes(b"x" * KB)
+    (tmp_path / "b" / "report.txt").write_bytes(b"x" * 2 * KB)
+    expected_list = "1. b/report.txt (2.00 KB)\n2. a/report.txt (1.00 KB)\n"
+
+    output = run_main(monkeypatch, capsys, tmp_path)
+    assert output.split("Biggest files (top 5):\n")[1] == expected_list
+    # These two lines still show only the name.
+    assert "Biggest file: report.txt (2.00 KB)\n" in output
+    assert "Smallest file: report.txt (1.00 KB)\n" in output
+
+    output = run_main(monkeypatch, capsys, tmp_path, "--full-list")
+    assert output.split("All files, biggest first:\n")[1] == expected_list
 
 
 def test_main_wrong_path(tmp_path, monkeypatch, capsys):
