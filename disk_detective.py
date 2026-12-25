@@ -32,7 +32,7 @@ def scan_folder(path):
     files_inside = 0
     types = {}
     type_sizes = {}  # total bytes for each file type
-    files = []  # one (size, name) pair for each file
+    files = []  # one (size, name, relative path) group for each file
 
     for folder, folder_names, file_names in os.walk(path):
         # Changing this list in place tells os.walk which folders to visit.
@@ -42,8 +42,10 @@ def scan_folder(path):
         for name in file_names:
             if is_skipped(folder, name):
                 continue
-            size = os.path.getsize(os.path.join(folder, name))
-            files.append((size, name))
+            full_path = os.path.join(folder, name)
+            size = os.path.getsize(full_path)
+            # The relative path starts from the folder the user typed.
+            files.append((size, name, os.path.relpath(full_path, path)))
             file_type = os.path.splitext(name)[1].lower() or "no extension"
             types[file_type] = types.get(file_type, 0) + 1
             type_sizes[file_type] = type_sizes.get(file_type, 0) + size
@@ -80,8 +82,9 @@ def main(arguments=None):
         return
 
     types = sorted(result["types"].items())
-    biggest_size, biggest_name = max(files)
-    smallest_size, smallest_name = min(files)
+    # The _ means: there is a third value (the path), but we do not use it here.
+    biggest_size, biggest_name, _ = max(files)
+    smallest_size, smallest_name, _ = min(files)
     print(f"Total files: {len(files)}")
     print(f"Files inside subdirectories: {result['files_inside']}")
     print("File types: " + ", ".join(f"{name} ({count})" for name, count in types))
@@ -104,8 +107,8 @@ def main(arguments=None):
     else:
         print("Biggest files (top 5):")
         biggest_first = biggest_first[:5]
-    for number, (size, name) in enumerate(biggest_first, start=1):
-        print(f"{number}. {name} ({format_size(size)})")
+    for number, (size, _, relative_path) in enumerate(biggest_first, start=1):
+        print(f"{number}. {relative_path} ({format_size(size)})")
 
 
 if __name__ == "__main__":
